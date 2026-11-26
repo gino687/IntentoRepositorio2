@@ -49,7 +49,15 @@ object RepositorioTickets {
     /** Abre la base de datos y carga los datos. Se llama una vez al iniciar la app (ver MainActivity). */
     fun iniciar(contexto: Context) {
         if (dao != null) return
-        val d = BaseDatos.obtener(contexto).ticketDao()
+        iniciarCon(BaseDatos.obtener(contexto).ticketDao())
+    }
+
+    /**
+     * [CAMBIO PARA PRUEBAS] Mismo cuerpo que antes, solo separado de [iniciar] para poder entregar un DAO falso
+     * (FakeTicketDao) en las pruebas unitarias. La app sigue llamando a iniciar(contexto) igual que siempre.
+     */
+    internal fun iniciarCon(d: TicketDao) {
+        if (dao != null) return
         dao = d
         // Lectura inicial breve (pocos datos): se espera el resultado para que la primera pantalla ya tenga todo.
         val datos = runBlocking(Dispatchers.IO) { Datos(d.usuarios(), d.tickets(), d.comentarios(), d.eventos()) }
@@ -65,6 +73,14 @@ object RepositorioTickets {
             }
             contador = _tickets.value.maxOfOrNull { it.id } ?: 0
         }
+    }
+
+    /** [CAMBIO PARA PRUEBAS] Deja el repositorio vacío para que cada prueba parta desde cero. La app no lo usa. */
+    internal fun reiniciarParaPruebas() {
+        dao = null
+        usuarios = emptyList()
+        _tickets.value = emptyList()
+        contador = 0
     }
 
     /** Guarda en la base de datos el ticket [id] con sus comentarios e historial. */

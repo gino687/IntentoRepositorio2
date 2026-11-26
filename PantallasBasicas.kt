@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.fabiancg.mpazticket.clima.TarjetaClima
 
 // LOGIN ----------------------------------------------------------------
 @Composable
@@ -188,7 +189,10 @@ fun PantallaLista(vm: TicketViewModel, onCrear: () -> Unit, onAbrir: (Int) -> Un
                     }
                 }
             }
+            // [API EXTERNA] Tarjeta de clima (Retrofit + Open-Meteo). Independiente de los tickets y de Room.
+            item { TarjetaClima() }
             item { Text("${lista.size} ticket(s)", style = MaterialTheme.typography.labelMedium) }
+
             if (lista.isEmpty()) item { Aparecer(2) { Text("No hay tickets para mostrar.") } }
             itemsIndexed(lista, key = { _, t -> t.id }) { i, t ->
                 Aparecer(i + 2, Modifier.animateItem()) {
