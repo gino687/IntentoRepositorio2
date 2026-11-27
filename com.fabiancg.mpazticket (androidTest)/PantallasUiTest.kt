@@ -11,8 +11,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.assertExists
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import com.fabiancg.mpazticket.clima.ClimaActual
@@ -204,15 +202,31 @@ class PantallasUiTest {
     // ---------- API externa (Retrofit) en la interfaz
     @Test fun tarjetaClimaMuestraLaTemperaturaDeLaApi() {
         val api = ClimaFalsa(RespuestaClima(ClimaActual("2026-11-25T10:00", 21.5, 0.0, 5.0)))
-        rule.setContent { MaterialTheme { TarjetaClima(ClimaViewModel(ClimaRepositorio(api))) } }
-        rule.waitUntil(5_000) { runCatching { rule.onNodeWithText("Temperatura: 21.5 °C").assertExists() }.isSuccess }
+        val vm = ClimaViewModel(ClimaRepositorio(api))
+        rule.setContent { MaterialTheme { TarjetaClima(vm) } }
+        rule.waitUntil(5_000) { runCatching { rule.onNodeWithText("21.5 °C").assertExists() }.isSuccess }
     }
 
     @Test fun tarjetaClimaMuestraErrorSiLaApiFalla() {
         val api = ClimaFalsa(null, java.io.IOException("sin red"))
-        rule.setContent { MaterialTheme { TarjetaClima(ClimaViewModel(ClimaRepositorio(api))) } }
+        val vm = ClimaViewModel(ClimaRepositorio(api))
+        rule.setContent { MaterialTheme { TarjetaClima(vm) } }
         rule.waitUntil(5_000) {
             runCatching { rule.onNodeWithText("Sin conexión con el servicio de clima. Revise su internet.").assertExists() }.isSuccess
         }
+    }
+
+    @Test fun tarjetaClimaIndicaLluviosoCuandoHayPrecipitacion() {
+        val api = ClimaFalsa(RespuestaClima(ClimaActual("2026-11-25T10:00", 15.0, 2.0, 5.0)))
+        val vm = ClimaViewModel(ClimaRepositorio(api))
+        rule.setContent { MaterialTheme { TarjetaClima(vm) } }
+        rule.waitUntil(5_000) { runCatching { rule.onNodeWithText("Santiago · Lluvioso").assertExists() }.isSuccess }
+    }
+
+    @Test fun tarjetaClimaTieneBotonActualizar() {
+        val api = ClimaFalsa(RespuestaClima(ClimaActual("2026-11-25T10:00", 21.5, 0.0, 5.0)))
+        val vm = ClimaViewModel(ClimaRepositorio(api))
+        rule.setContent { MaterialTheme { TarjetaClima(vm) } }
+        rule.onNodeWithText("Actualizar clima").assertExists()
     }
 }

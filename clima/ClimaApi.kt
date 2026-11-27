@@ -13,7 +13,7 @@ import retrofit2.http.Query
  *
  * CÓMO VERIFICAR QUE FUNCIONA (cambios temporales, recuerde revertirlos):
  *  1) Funcionamiento normal: abra la app, inicie sesión y mire la parte superior de la bandeja:
- *     debe aparecer "Temperatura: XX °C", lluvia y viento.
+ *     debe aparecer una tarjeta de color con la temperatura (ej. "21.5 °C"), lluvia y viento.
  *  2) Probar la conexión rota: cambie BASE_URL de "https://api.open-meteo.com/" a "https://api.open-meteo.co/"
  *     (le falta la "m"). Debe aparecer en rojo "Sin conexión con el servicio de clima..." y el resto de la app
  *     (tickets, login, detalle) debe seguir funcionando igual.
@@ -25,7 +25,8 @@ object ClimaConfig {
     const val BASE_URL = "https://api.open-meteo.com/"   // ← punto 2 de la verificación
     const val LATITUD = -33.45                            // Santiago de Chile  ← punto 3
     const val LONGITUD = -70.66
-    const val CAMPOS_ACTUALES = "temperature_2m,precipitation,wind_speed_10m"
+    const val LUGAR = "Santiago"                          // texto que se muestra bajo el titulo
+    const val CAMPOS_ACTUALES = "temperature_2m,precipitation,wind_speed_10m,cloud_cover"
     const val ZONA_HORARIA = "America/Santiago"
 }
 
@@ -46,7 +47,8 @@ data class ClimaActual(
     val time: String?,
     @SerializedName("temperature_2m") val temperatura: Double?,
     @SerializedName("precipitation") val precipitacion: Double?,
-    @SerializedName("wind_speed_10m") val viento: Double?
+    @SerializedName("wind_speed_10m") val viento: Double?,
+    @SerializedName("cloud_cover") val nubosidad: Double? = null
 )
 
 /** Crea el cliente Retrofit. [baseUrl] se puede cambiar (las pruebas usan un servidor falso). */
