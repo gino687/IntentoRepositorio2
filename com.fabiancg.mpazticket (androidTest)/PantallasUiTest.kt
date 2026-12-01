@@ -255,4 +255,19 @@ class PantallasUiTest {
         rule.setContent { MaterialTheme { TarjetaClima(vm) } }
         rule.onNodeWithText("Actualizar clima").assertExists()
     }
+
+    /* Comprueba que al tocar una miniatura se abra el visor a pantalla completa (aparece el botón Cerrar) y que se pueda cerrar. */
+    @Test fun tocarUnaMiniaturaAbreElVisorDePantallaCompleta() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val archivo = java.io.File(ctx.cacheDir, "prueba_visor.jpg")
+        archivo.outputStream().use {
+            android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888)
+                .compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it)
+        }
+        rule.setContent { MaterialTheme { Miniaturas(listOf(archivo.absolutePath)) } }
+        rule.onNodeWithContentDescription("Fotografía adjunta").performClick()
+        rule.onNodeWithContentDescription("Cerrar").assertExists()
+        rule.onNodeWithContentDescription("Cerrar").performClick()
+        rule.onNodeWithContentDescription("Cerrar").assertDoesNotExist()
+    }
 }
