@@ -26,6 +26,7 @@ class ClimaRetrofitTest {
 
     private fun api() = crearClimaApi(servidor.url("/").toString())
 
+    /* Comprueba que Retrofit convierta el JSON de Open-Meteo en objetos Kotlin (temperatura y viento correctos). */
     @Test fun convierteElJsonEnObjetosKotlin() = runBlocking {
         servidor.enqueue(MockResponse().setBody(json).setHeader("Content-Type", "application/json"))
         val c = api().clima(ClimaConfig.LATITUD, ClimaConfig.LONGITUD, ClimaConfig.CAMPOS_ACTUALES, ClimaConfig.ZONA_HORARIA).current!!
@@ -33,6 +34,7 @@ class ClimaRetrofitTest {
         assertEquals(12.3, c.viento!!, 0.0)
     }
 
+    /* Comprueba que la petición vaya a /v1/forecast e incluya la latitud configurada. */
     @Test fun peticionUsaElEndpointYLasCoordenadas() = runBlocking {
         servidor.enqueue(MockResponse().setBody(json).setHeader("Content-Type", "application/json"))
         api().clima(-33.45, -70.66, ClimaConfig.CAMPOS_ACTUALES, ClimaConfig.ZONA_HORARIA)
@@ -41,6 +43,7 @@ class ClimaRetrofitTest {
         assertTrue(ruta.contains("latitude=-33.45"))
     }
 
+    /* Comprueba que, si el servidor no responde, Retrofit lance un error de red (IOException). */
     @Test(expected = IOException::class)
     fun servidorCaidoProduceErrorDeRed() {
         val cliente = api()

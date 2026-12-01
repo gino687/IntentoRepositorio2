@@ -24,16 +24,19 @@ class ClimaViewModelTest {
     @Before fun preparar() { Dispatchers.setMain(UnconfinedTestDispatcher()) }
     @After fun limpiar() { Dispatchers.resetMain() }
 
+    /* Comprueba que al crearse el ViewModel consulte el clima y quede en estado Listo con la temperatura recibida. */
     @Test fun alCrearseCargaElClimaYQuedaListo() {
         val vm = ClimaViewModel(ClimaRepositorio(FakeClimaApi(RespuestaClima(actual))))
         assertEquals(21.5, (vm.estado.value as EstadoClima.Listo).datos.temperatura, 0.0)
     }
 
+    /* Comprueba que, si la API falla, el estado sea Fallo (para mostrar el mensaje en rojo). */
     @Test fun estadoEsFalloCuandoLaApiFalla() {
         val vm = ClimaViewModel(ClimaRepositorio(FakeClimaApi(error = IOException())))
         assertTrue(vm.estado.value is EstadoClima.Fallo)
     }
 
+    /* Comprueba que el botón Actualizar clima (cargar) vuelva a llamar a la API. */
     @Test fun cargarVuelveAConsultarLaApi() {
         val api = FakeClimaApi(RespuestaClima(actual))
         val vm = ClimaViewModel(ClimaRepositorio(api))

@@ -55,6 +55,7 @@ class PantallasUiTest {
     private fun vmCon(usuario: String?) = TicketViewModel().apply { if (usuario != null) login(usuario, "1234") }
 
     // ---------- Login
+    /* Comprueba que al ingresar una clave incorrecta aparezca el mensaje de error del login. */
     @Test fun loginConClaveIncorrectaMuestraError() {
         rule.setContent { MaterialTheme { PantallaLogin(vmCon(null)) {} } }
         rule.onNodeWithText("Usuario").performTextInput("ana")
@@ -63,6 +64,7 @@ class PantallasUiTest {
         rule.onNodeWithText("Usuario o clave incorrectos").assertExists()
     }
 
+    /* Comprueba que un login correcto avance a la siguiente pantalla (se llama una sola vez). */
     @Test fun loginCorrectoLlamaAlCallbackDeExito() {
         var ok = 0
         rule.setContent { MaterialTheme { PantallaLogin(vmCon(null)) { ok++ } } }
@@ -73,17 +75,20 @@ class PantallasUiTest {
     }
 
     // ---------- Lista
+    /* Comprueba que la bandeja del administrador muestre el contador "3 ticket(s)". */
     @Test fun listaDelAdministradorMuestraTresTickets() {
         rule.setContent { MaterialTheme { PantallaLista(vmCon("admin"), {}, {}, {}) } }
         rule.onNodeWithText("3 ticket(s)").assertExists()
     }
 
+    /* Comprueba que el solicitante vea el botón para crear un ticket nuevo. */
     @Test fun listaDelSolicitanteMuestraBotonNuevoTicket() {
         rule.setContent { MaterialTheme { PantallaLista(vmCon("ana"), {}, {}, {}) } }
         rule.onNodeWithText("+ Nuevo ticket").assertExists()
     }
 
     // ---------- Crear
+    /* Comprueba que enviar el formulario sin título muestre el mensaje de validación. */
     @Test fun crearSinTituloMuestraMensajeDeValidacion() {
         rule.setContent { MaterialTheme { PantallaCrear(vmCon("ana")) {} } }
         rule.onNodeWithText("Enviar reporte").performScrollTo().performClick()
@@ -91,6 +96,7 @@ class PantallasUiTest {
     }
 
     // ---------- Cerrar sesión
+    /* Comprueba que la pantalla pregunte si se desea cerrar sesión y muestre el botón para confirmar. */
     @Test fun cerrarSesionMuestraConfirmacionYLlamaAlCallback() {
         var confirmado = 0
         rule.setContent { MaterialTheme { PantallaCerrarSesion(vmCon("ana"), { confirmado++ }, {}) } }
@@ -99,22 +105,26 @@ class PantallasUiTest {
     }
 
     // ---------- Detalle (cubre también Historial, PanelAdmin, PanelResponsable y Comentarios, que son privados)
+    /* Comprueba que el detalle muestre el código (MPAZ-0001) y el título del ticket. */
     @Test fun detalleMuestraCodigoYTitulo() {
         rule.setContent { MaterialTheme { PantallaDetalle(vmCon("admin"), 1) {} } }
         rule.onNodeWithText("MPAZ-0001").assertExists()
         rule.onNodeWithText("Proyector no enciende").assertExists()
     }
 
+    /* Comprueba que el administrador vea el panel para gestionar el ticket. */
     @Test fun detalleDelAdministradorMuestraElPanelDeGestion() {
         rule.setContent { MaterialTheme { PantallaDetalle(vmCon("admin"), 1) {} } }
         rule.onNodeWithText("Gestión del ticket (administrador)").assertExists()
     }
 
+    /* Comprueba que el responsable asignado vea su panel de trabajo. */
     @Test fun detalleDelResponsableMuestraSuPanelDeTrabajo() {
         rule.setContent { MaterialTheme { PantallaDetalle(vmCon("pedro"), 2) {} } }
         rule.onNodeWithText("Trabajo del responsable").assertExists()
     }
 
+    /* Comprueba que el detalle incluya las secciones de historial de cambios y de comentarios. */
     @Test fun detalleMuestraHistorialYComentarios() {
         rule.setContent { MaterialTheme { PantallaDetalle(vmCon("admin"), 1) {} } }
         rule.onNodeWithText("Historial de cambios").performScrollTo().assertExists()
@@ -122,6 +132,7 @@ class PantallasUiTest {
     }
 
     // ---------- Componentes
+    /* Comprueba que la barra superior muestre el subtítulo y que el botón Salir funcione. */
     @Test fun barraMpazMuestraTituloSubtituloYBotonSalir() {
         var salio = 0
         rule.setContent { MaterialTheme { BarraMPAZ("MPAZ Ticket", "Ana · Solicitante", onSalir = { salio++ }) } }
@@ -130,6 +141,7 @@ class PantallasUiTest {
         assertEquals(1, salio)
     }
 
+    /* Comprueba que la flecha de retroceso llame a la acción de volver. */
     @Test fun barraSoloVolverLlamaAlCallback() {
         var volvio = 0
         rule.setContent { MaterialTheme { BarraSoloVolver { volvio++ } } }
@@ -137,31 +149,37 @@ class PantallasUiTest {
         assertEquals(1, volvio)
     }
 
+    /* Comprueba que el título de pantalla muestre el texto recibido. */
     @Test fun tituloPantallaMuestraElTexto() {
         rule.setContent { MaterialTheme { TituloPantalla("Nuevo ticket") } }
         rule.onNodeWithText("Nuevo ticket").assertExists()
     }
 
+    /* Comprueba que la etiqueta de estado muestre su nombre ("En proceso"). */
     @Test fun chipEstadoMuestraLaEtiquetaDelEstado() {
         rule.setContent { MaterialTheme { ChipEstado(Estado.EN_PROCESO) } }
         rule.onNodeWithText("En proceso").assertExists()
     }
 
+    /* Comprueba que un ticket cancelado muestre "Solicitud cancelada" en lugar de la línea de avance. */
     @Test fun indicadorDeAvanceMuestraAvisoSiEstaCancelado() {
         rule.setContent { MaterialTheme { IndicadorAvance(Estado.CANCELADO) } }
         rule.onNodeWithText("Solicitud cancelada").assertExists()
     }
 
+    /* Comprueba que el contenido dentro de la animación de aparición se muestre. */
     @Test fun aparecerMuestraSuContenido() {
         rule.setContent { MaterialTheme { Aparecer(0) { androidx.compose.material3.Text("Hola") } } }
         rule.onNodeWithText("Hola").assertExists()
     }
 
+    /* Comprueba que la sección desplegable oculte su contenido cuando está cerrada. */
     @Test fun desplegableOcultaElContenidoCuandoNoEsVisible() {
         rule.setContent { MaterialTheme { Desplegable(false) { androidx.compose.material3.Text("Oculto") } } }
         rule.onNodeWithText("Oculto").assertDoesNotExist()
     }
 
+    /* Comprueba que, al abrir el selector y elegir otra opción, el botón muestre la opción elegida. */
     @Test fun selectorCambiaLaOpcionAlElegirOtra() {
         rule.setContent {
             MaterialTheme {
@@ -174,23 +192,27 @@ class PantallasUiTest {
         rule.onNodeWithText("Prioridad: Alta").assertExists()
     }
 
+    /* Comprueba que el selector de filtros muestre "Todos" cuando no hay nada elegido. */
     @Test fun selectorFiltroIncluyeLaOpcionTodos() {
         rule.setContent { MaterialTheme { SelectorFiltro("Estado", Estado.entries, null, { it.etiqueta }) {} } }
         rule.onNodeWithText("Estado: Todos").assertExists()
     }
 
+    /* Comprueba que aparezcan los botones para tomar una foto y abrir la galería. */
     @Test fun botonesFotoMuestranCamaraYGaleria() {
         rule.setContent { MaterialTheme { BotonesFoto {} } }
         rule.onNodeWithText("Tomar foto").assertExists()
         rule.onNodeWithText("Galería").assertExists()
     }
 
+    /* Comprueba que, sin fotos, no se muestre ninguna miniatura. */
     @Test fun miniaturasConListaVaciaNoMuestraNada() {
         rule.setContent { MaterialTheme { Miniaturas(emptyList()) } }
         rule.onNodeWithContentDescription("Fotografía adjunta").assertDoesNotExist()
     }
 
     // ---------- Navegación completa
+    /* Comprueba el flujo completo: iniciar sesión como administrador y llegar a la bandeja con sus 3 tickets. */
     @Test fun appPasaDelLoginALaBandeja() {
         rule.setContent { MaterialTheme { AppMPAZ(vmCon(null)) } }
         rule.onNodeWithText("Usuario").performTextInput("admin")
@@ -200,6 +222,7 @@ class PantallasUiTest {
     }
 
     // ---------- API externa (Retrofit) en la interfaz
+    /* Comprueba que la tarjeta muestre la temperatura que entrega la API (usa una API falsa, sin internet). */
     @Test fun tarjetaClimaMuestraLaTemperaturaDeLaApi() {
         val api = ClimaFalsa(RespuestaClima(ClimaActual("2026-11-25T10:00", 21.5, 0.0, 5.0)))
         val vm = ClimaViewModel(ClimaRepositorio(api))
@@ -207,6 +230,7 @@ class PantallasUiTest {
         rule.waitUntil(5_000) { runCatching { rule.onNodeWithText("21.5 °C").assertExists() }.isSuccess }
     }
 
+    /* Comprueba que, si la API falla, la tarjeta muestre el mensaje de falta de conexión. */
     @Test fun tarjetaClimaMuestraErrorSiLaApiFalla() {
         val api = ClimaFalsa(null, java.io.IOException("sin red"))
         val vm = ClimaViewModel(ClimaRepositorio(api))
@@ -216,6 +240,7 @@ class PantallasUiTest {
         }
     }
 
+    /* Comprueba que, con lluvia, el subtítulo de la tarjeta diga "Santiago · Lluvioso". */
     @Test fun tarjetaClimaIndicaLluviosoCuandoHayPrecipitacion() {
         val api = ClimaFalsa(RespuestaClima(ClimaActual("2026-11-25T10:00", 15.0, 2.0, 5.0)))
         val vm = ClimaViewModel(ClimaRepositorio(api))
@@ -223,6 +248,7 @@ class PantallasUiTest {
         rule.waitUntil(5_000) { runCatching { rule.onNodeWithText("Santiago · Lluvioso").assertExists() }.isSuccess }
     }
 
+    /* Comprueba que la tarjeta tenga el botón Actualizar clima. */
     @Test fun tarjetaClimaTieneBotonActualizar() {
         val api = ClimaFalsa(RespuestaClima(ClimaActual("2026-11-25T10:00", 21.5, 0.0, 5.0)))
         val vm = ClimaViewModel(ClimaRepositorio(api))

@@ -11,21 +11,25 @@ import org.junit.Test
  * debe fallar. Revierta el cambio.
  */
 class ConversionesTest {
+    /* Comprueba que al guardar un usuario en la base el rol se escriba como texto ("SOLICITANTE") y se conserve el nombre de usuario. */
     @Test fun usuarioAEntidadGuardaElNombreDelRol() {
         val e = usuarioEjemplo().aEntidad()
         assertEquals("SOLICITANTE", e.rol)
         assertEquals("ana", e.usuario)
     }
 
+    /* Comprueba que un usuario guardado y leído de nuevo quede idéntico al original. */
     @Test fun entidadDeUsuarioVuelveAModelo() {
         val u = usuarioEjemplo()
         assertEquals(u, u.aEntidad().aModelo())
     }
 
+    /* Comprueba que la lista de fotos se guarde como un solo texto, con una ruta por línea. */
     @Test fun ticketAEntidadUneFotosConSaltosDeLinea() {
         assertEquals("/a.jpg\n/b.jpg", ticketEjemplo().aEntidad().fotos)
     }
 
+    /* Comprueba que categoría, estado y prioridad se guarden como texto (por su nombre) en la base. */
     @Test fun ticketAEntidadGuardaEnumsComoTexto() {
         val e = ticketEjemplo().aEntidad()
         assertEquals("TECNOLOGIA", e.categoria)
@@ -33,6 +37,7 @@ class ConversionesTest {
         assertEquals("SIN_DEFINIR", e.prioridad)
     }
 
+    /* Comprueba que cada comentario se guarde ligado a su ticket y con el rol del autor como texto. */
     @Test fun comentariosEntidadAsignaTicketIdYRol() {
         val c = ticketEjemplo().comentariosEntidad().single()
         assertEquals(7, c.ticketId)
@@ -40,6 +45,7 @@ class ConversionesTest {
         assertEquals("Hola", c.texto)
     }
 
+    /* Comprueba que cada evento del historial se guarde ligado a su ticket, con su título y su fecha. */
     @Test fun eventosEntidadCopiaElHistorial() {
         val e = ticketEjemplo().eventosEntidad().single()
         assertEquals(7, e.ticketId)
@@ -47,17 +53,20 @@ class ConversionesTest {
         assertEquals(1500L, e.fecha)
     }
 
+    /* Comprueba que un ticket con sus comentarios e historial, guardado y leído de nuevo, quede idéntico al original. */
     @Test fun entidadDeTicketVuelveAModeloConComentariosYEventos() {
         val t = ticketEjemplo()
         assertEquals(t, t.aEntidad().aModelo(t.comentariosEntidad(), t.eventosEntidad()))
     }
 
+    /* Comprueba que un ticket sin fotos se lea de la base con lista vacía (y no con un texto vacío como foto). */
     @Test fun entidadSinFotosVuelveConListaVacia() {
         val t = ticketEjemplo().copy(fotos = emptyList())
         val modelo = t.aEntidad().aModelo(emptyList(), emptyList())
         assertTrue(modelo.fotos.isEmpty())
     }
 
+    /* Comprueba que guardarCompleto guarde el ticket, sus comentarios y su historial en una sola operación. */
     @Test fun guardarCompletoGuardaTicketComentariosYEventos() = runBlocking {
         val fake = FakeTicketDao()
         val t = ticketEjemplo()
@@ -67,6 +76,7 @@ class ConversionesTest {
         assertEquals(1, fake.eventosGuardados.size)
     }
 
+    /* Comprueba que al guardar de nuevo un ticket se reemplacen sus comentarios anteriores y no se dupliquen. */
     @Test fun guardarCompletoReemplazaLosComentariosAnteriores() = runBlocking {
         val fake = FakeTicketDao()
         val t = ticketEjemplo()
